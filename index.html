@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>반짝반짝 기억 놀이터</title>
+  <style>
+    :root{
+      --bg1:#dff6ff;
+      --bg2:#fff7d6;
+      --card:#ffffffee;
+      --text:#213547;
+      --pink:#ff7aa2;
+      --blue:#66b9ff;
+      --green:#6ed38a;
+      --yellow:#ffd85e;
+      --purple:#a88cff;
+      --shadow:0 12px 30px rgba(64,95,130,.16);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, #fff 0 4%, transparent 5%),
+        radial-gradient(circle at 88% 16%, #fff 0 3%, transparent 4%),
+        linear-gradient(135deg,var(--bg1),var(--bg2));
+      overflow-x:hidden;
+    }
+    button{font:inherit}
+    .app{max-width:980px;margin:auto;padding:18px}
+    .topbar{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;
+      margin-bottom:14px;
+    }
+    .brand{font-weight:900;font-size:clamp(22px,4vw,34px)}
+    .mini-actions{display:flex;gap:8px}
+    .icon-btn{
+      border:none;border-radius:16px;background:white;padding:12px 15px;
+      box-shadow:var(--shadow);cursor:pointer;font-size:20px;
+    }
+    .panel{
+      background:var(--card);border:4px solid #fff;border-radius:30px;
+      box-shadow:var(--shadow);padding:clamp(20px,4vw,40px);
+      min-height:640px;display:flex;flex-direction:column;align-items:center;
+      justify-content:center;text-align:center;position:relative;overflow:hidden;
+    }
+    .hidden{display:none!important}
+    .robot{
+      width:150px;height:150px;border-radius:40px;background:#f7fbff;
+      border:8px solid #8ed0ff;position:relative;margin-bottom:18px;
+      animation:float 2.5s ease-in-out infinite;
+    }
+    .robot:before{
+      content:"";position:absolute;width:12px;height:35px;background:#8ed0ff;
+      top:-32px;left:61px;border-radius:8px;
+    }
+    .robot:after{
+      content:"";position:absolute;width:24px;height:24px;background:#ffd85e;
+      top:-46px;left:55px;border-radius:50%;
+    }
+    .eye{position:absolute;top:48px;width:25px;height:32px;border-radius:50%;background:#213547}
+    .eye.left{left:34px}.eye.right{right:34px}
+    .mouth{position:absolute;left:48px;top:100px;width:48px;height:20px;border-bottom:7px solid #ff7aa2;border-radius:0 0 50px 50px}
+    h1{font-size:clamp(34px,7vw,62px);margin:5px 0 12px;line-height:1.15}
+    h2{font-size:clamp(28px,5vw,46px);margin:6px 0 16px}
+    .subtitle{font-size:clamp(18px,3vw,25px);line-height:1.6;margin:0 0 25px}
+    .primary{
+      border:none;border-radius:22px;padding:18px 34px;background:var(--pink);
+      color:white;font-size:clamp(22px,4vw,30px);font-weight:900;
+      box-shadow:0 8px 0 #d95b82;cursor:pointer;
+    }
+    .primary:active{transform:translateY(4px);box-shadow:0 4px 0 #d95b82}
+    .mode-grid{
+      width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+      margin-top:20px;
+    }
+    .mode-card{
+      border:none;border-radius:28px;padding:28px 16px;cursor:pointer;
+      min-height:210px;font-weight:900;box-shadow:var(--shadow);
+      transition:.2s transform;
+    }
+    .mode-card:hover{transform:translateY(-5px)}
+    .mode-card .emoji{font-size:70px;display:block;margin-bottom:12px}
+    .mode-card .name{font-size:28px;display:block}
+    .mode-card .desc{font-size:17px;font-weight:700;display:block;margin-top:10px}
+    .mode-card.color{background:#ffe3ec}
+    .mode-card.animal{background:#e7f7df}
+    .mode-card.number{background:#e4efff}
+    .hud{
+      position:absolute;left:20px;right:20px;top:18px;display:flex;
+      justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+      font-weight:900;font-size:19px;
+    }
+    .pill{background:white;border-radius:999px;padding:10px 16px;box-shadow:var(--shadow)}
+    .message{font-size:clamp(26px,5vw,44px);font-weight:900;margin:60px 0 24px}
+    .display-card{
+      width:min(340px,80vw);height:min(340px,80vw);max-height:340px;
+      border-radius:36px;background:white;box-shadow:var(--shadow);
+      display:flex;align-items:center;justify-content:center;font-size:150px;
+      border:8px solid #fff;animation:pop .35s ease;
+    }
+    .color-shape{width:72%;height:72%;border-radius:50%;box-shadow:inset 0 0 0 6px #ffffff88}
+    .choices{
+      width:100%;display:grid;grid-template-columns:repeat(2,minmax(140px,1fr));
+      gap:16px;margin-top:25px;
+    }
+    .choice{
+      min-height:135px;border:none;border-radius:26px;background:white;
+      box-shadow:var(--shadow);cursor:pointer;font-size:70px;font-weight:900;
+      border:6px solid transparent;transition:.15s;
+    }
+    .choice:hover{transform:scale(1.03)}
+    .choice:active{transform:scale(.97)}
+    .choice.correct{border-color:#3ecf68;background:#eaffef}
+    .choice.wrong{border-color:#ff5d70;background:#fff0f2;animation:shake .35s}
+    .progress-dots{display:flex;gap:12px;justify-content:center;margin-top:18px}
+    .dot{width:26px;height:26px;border-radius:50%;background:#d7e0e8}
+    .dot.done{background:#6ed38a}
+    .tip{
+      margin-top:20px;background:#fff6bf;border-radius:20px;padding:15px 18px;
+      font-size:18px;font-weight:800;
+    }
+    .result-stars{font-size:72px;letter-spacing:8px;margin:10px}
+    .small-btn{
+      border:none;border-radius:18px;padding:14px 22px;background:white;
+      box-shadow:var(--shadow);font-weight:900;font-size:20px;cursor:pointer;
+    }
+    .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+    @keyframes pop{0%{transform:scale(.7);opacity:.2}100%{transform:scale(1);opacity:1}}
+    @keyframes float{50%{transform:translateY(-10px)}}
+    @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+    @media(max-width:700px){
+      .mode-grid{grid-template-columns:1fr}
+      .mode-card{min-height:150px;display:grid;grid-template-columns:90px 1fr;align-items:center;text-align:left}
+      .mode-card .emoji{grid-row:1/3;margin:0;font-size:62px}
+      .panel{min-height:700px}
+      .choices{gap:12px}
+      .choice{min-height:115px;font-size:58px}
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div class="brand">✨ 반짝반짝 기억 놀이터</div>
+      <div class="mini-actions">
+        <button class="icon-btn" id="soundBtn" aria-label="소리 켜기 또는 끄기">🔊</button>
+        <button class="icon-btn" id="homeBtn" aria-label="처음 화면으로 이동">🏠</button>
+      </div>
+    </div>
+
+    <section id="startScreen" class="panel">
+      <div class="robot" aria-hidden="true">
+        <span class="eye left"></span><span class="eye right"></span><span class="mouth"></span>
+      </div>
+      <h1>기억 놀이터</h1>
+      <p class="subtitle">잠깐 보고, 순서대로 눌러 보세요!<br>틀려도 다시 보여줘서 어렵지 않아요.</p>
+      <button class="primary" id="startBtn">게임 시작!</button>
+    </section>
+
+    <section id="selectScreen" class="panel hidden">
+      <h2>어떤 게임을 할까요?</h2>
+      <p class="subtitle">좋아하는 그림을 눌러 주세요.</p>
+      <div class="mode-grid">
+        <button class="mode-card color" data-mode="color">
+          <span class="emoji">🎨</span><span class="name">색깔 기억</span>
+          <span class="desc">빨강·노랑·초록·파랑</span>
+        </button>
+        <button class="mode-card animal" data-mode="animal">
+          <span class="emoji">🐶</span><span class="name">동물 기억</span>
+          <span class="desc">귀여운 동물을 기억해요</span>
+        </button>
+        <button class="mode-card number" data-mode="number">
+          <span class="emoji">🔢</span><span class="name">숫자 기억</span>
+          <span class="desc">1부터 4까지 기억해요</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="panel hidden">
+      <div class="hud">
+        <span class="pill" id="modeLabel">색깔 기억</span>
+        <span class="pill" id="stageLabel">1단계</span>
+        <span class="pill" id="roundLabel">1 / 3</span>
+        <span class="pill" id="heartLabel">❤️❤️❤️</span>
+      </div>
+      <div class="message" id="message">잘 보세요!</div>
+      <div id="displayCard" class="display-card"></div>
+      <div id="choices" class="choices hidden"></div>
+      <div id="progressDots" class="progress-dots"></div>
+      <div class="tip" id="tip">천천히 해도 괜찮아요 😊</div>
+    </section>
+
+    <section id="resultScreen" class="panel hidden">
+      <div class="robot" aria-hidden="true">
+        <span class="eye left"></span><span class="eye right"></span><span class="mouth"></span>
+      </div>
+      <h2 id="resultTitle">참 잘했어요!</h2>
+      <div class="result-stars" id="resultStars">⭐⭐⭐</div>
+      <p class="subtitle" id="resultText"></p>
+      <div class="row">
+        <button class="primary" id="againBtn">한 번 더!</button>
+        <button class="small-btn" id="selectBtn">다른 게임</button>
+      </div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  const config = {
+    roundsPerStage: 3,
+    maxStage: 3,
+    showTime: 900,
+    gapTime: 350,
+    lives: 3
+  };
+
+  const data = {
+    color: [
+      {value:"red", label:"빨강", render:'<div class="color-shape" style="background:#ff5f6d"></div>'},
+      {value:"yellow", label:"노랑", render:'<div class="color-shape" style="background:#ffd85e"></div>'},
+      {value:"green", label:"초록", render:'<div class="color-shape" style="background:#63d784"></div>'},
+      {value:"blue", label:"파랑", render:'<div class="color-shape" style="background:#5caeff"></div>'}
+    ],
+    animal: [
+      {value:"dog", label:"강아지", render:"🐶"},
+      {value:"cat", label:"고양이", render:"🐱"},
+      {value:"rabbit", label:"토끼", render:"🐰"},
+      {value:"bear", label:"곰", render:"🐻"}
+    ],
+    number: [
+      {value:"1", label:"1", render:"1"},
+      {value:"2", label:"2", render:"2"},
+      {value:"3", label:"3", render:"3"},
+      {value:"4", label:"4", render:"4"}
+    ]
+  };
+
+  const labels = { color:"색깔 기억", animal:"동물 기억", number:"숫자 기억" };
+
+  const $ = id => document.getElementById(id);
+  const screens = ["startScreen","selectScreen","gameScreen","resultScreen"];
+  let state = {
+    mode:"color", stage:1, round:1, lives:3,
+    sequence:[], inputIndex:0, locked:true, sound:true,
+    correctRounds:0
+  };
+
+  function showScreen(id){
+    screens.forEach(s => $(s).classList.toggle("hidden", s !== id));
+  }
+
+  function beep(freq=440, duration=.12, type="sine"){
+    if(!state.sound) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(.09, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + duration);
+  }
+
+  function randomItem(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function makeSequence(){
+    state.sequence = Array.from({length:state.stage}, () => randomItem(data[state.mode]));
+    state.inputIndex = 0;
+  }
+
+  function updateHud(){
+    $("modeLabel").textContent = labels[state.mode];
+    $("stageLabel").textContent = `${state.stage}단계 · ${state.stage}개 기억`;
+    $("roundLabel").textContent = `${state.round} / ${config.roundsPerStage}`;
+    $("heartLabel").textContent = "❤️".repeat(state.lives) + "🤍".repeat(config.lives-state.lives);
+  }
+
+  function renderItem(item){
+    $("displayCard").innerHTML = item.render;
+    $("displayCard").setAttribute("aria-label", item.label);
+  }
+
+  function buildChoices(){
+    const box = $("choices");
+    box.innerHTML = "";
+    data[state.mode].forEach(item => {
+      const btn = document.createElement("button");
+      btn.className = "choice";
+      btn.innerHTML = item.render;
+      btn.setAttribute("aria-label", item.label);
+      btn.addEventListener("click", () => choose(item, btn));
+      box.appendChild(btn);
+    });
+  }
+
+  function updateDots(){
+    const dots = $("progressDots");
+    dots.innerHTML = "";
+    state.sequence.forEach((_, i) => {
+      const dot = document.createElement("span");
+      dot.className = "dot" + (i < state.inputIndex ? " done" : "");
+      dots.appendChild(dot);
+    });
+  }
+
+  async function presentSequence(){
+    state.locked = true;
+    $("choices").classList.add("hidden");
+    $("displayCard").classList.remove("hidden");
+    $("message").textContent = "잘 보세요!";
+    $("tip").textContent = "눈으로 차례차례 기억해요 👀";
+    updateDots();
+
+    for(const item of state.sequence){
+      renderItem(item);
+      beep(520, .1);
+      $("displayCard").style.animation = "none";
+      void $("displayCard").offsetWidth;
+      $("displayCard").style.animation = "pop .35s ease";
+      await wait(config.showTime);
+      $("displayCard").innerHTML = "✨";
+      await wait(config.gapTime);
+    }
+
+    $("displayCard").classList.add("hidden");
+    $("choices").classList.remove("hidden");
+    $("message").textContent = "순서대로 눌러 보세요!";
+    $("tip").textContent = `${state.sequence.length}개 중 1번째를 골라요`;
+    state.locked = false;
+  }
+
+  function wait(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+  async function choose(item, btn){
+    if(state.locked) return;
+    state.locked = true;
+    const answer = state.sequence[state.inputIndex];
+
+    if(item.value === answer.value){
+      btn.classList.add("correct");
+      beep(760,.14,"triangle");
+      state.inputIndex++;
+      updateDots();
+
+      if(state.inputIndex === state.sequence.length){
+        $("message").textContent = "정답이에요! 🎉";
+        $("tip").textContent = "정말 잘했어요!";
+        await wait(900);
+        state.correctRounds++;
+        nextRound();
+      } else {
+        $("message").textContent = "맞았어요!";
+        $("tip").textContent = `${state.sequence.length}개 중 ${state.inputIndex+1}번째를 골라요`;
+        await wait(450);
+        btn.classList.remove("correct");
+        state.locked = false;
+      }
+    } else {
+      btn.classList.add("wrong");
+      beep(180,.25,"sawtooth");
+      state.lives--;
+      updateHud();
+      $("message").textContent = "괜찮아요! 다시 볼까요?";
+      $("tip").textContent = `정답은 ${answer.label}였어요. 다시 보여줄게요!`;
+      await wait(1300);
+      btn.classList.remove("wrong");
+
+      if(state.lives <= 0){
+        endGame(false);
+      } else {
+        state.inputIndex = 0;
+        updateDots();
+        await presentSequence();
+      }
+    }
+  }
+
+  function nextRound(){
+    if(state.round < config.roundsPerStage){
+      state.round++;
+      startRound();
+    } else if(state.stage < config.maxStage){
+      state.stage++;
+      state.round = 1;
+      startRound(true);
+    } else {
+      endGame(true);
+    }
+  }
+
+  async function startRound(stageUp=false){
+    updateHud();
+    buildChoices();
+    makeSequence();
+    if(stageUp){
+      $("message").textContent = `${state.stage}단계 시작!`;
+      $("displayCard").classList.remove("hidden");
+      $("displayCard").innerHTML = "🌟";
+      $("choices").classList.add("hidden");
+      $("tip").textContent = `${state.stage}개를 기억해 보아요`;
+      await wait(1000);
+    }
+    presentSequence();
+  }
+
+  function startGame(mode){
+    state = {...state, mode, stage:1, round:1, lives:3, correctRounds:0, locked:true};
+    showScreen("gameScreen");
+    startRound();
+  }
+
+  function endGame(clear){
+    showScreen("resultScreen");
+    if(clear){
+      $("resultTitle").textContent = "기억력 최고!";
+      $("resultStars").textContent = "⭐⭐⭐";
+      $("resultText").textContent = `${labels[state.mode]} 게임을 모두 끝냈어요!`;
+      beep(660,.16); setTimeout(()=>beep(880,.18),180); setTimeout(()=>beep(1040,.24),380);
+    }else{
+      $("resultTitle").textContent = "오늘도 잘했어요!";
+      $("resultStars").textContent = "⭐⭐";
+      $("resultText").textContent = `${state.stage}단계까지 도전했어요. 다시 하면 더 잘할 수 있어요!`;
+    }
+  }
+
+  $("startBtn").addEventListener("click",()=>{beep(500);showScreen("selectScreen")});
+  document.querySelectorAll(".mode-card").forEach(btn=>{
+    btn.addEventListener("click",()=>{beep(560);startGame(btn.dataset.mode)});
+  });
+  $("againBtn").addEventListener("click",()=>startGame(state.mode));
+  $("selectBtn").addEventListener("click",()=>showScreen("selectScreen"));
+  $("homeBtn").addEventListener("click",()=>showScreen("startScreen"));
+  $("soundBtn").addEventListener("click",()=>{
+    state.sound=!state.sound;
+    $("soundBtn").textContent=state.sound?"🔊":"🔇";
+    if(state.sound) beep(520);
+  });
+})();
+</script>
+</body>
+</html>
